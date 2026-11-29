@@ -1,6 +1,8 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
 
 import {
   mkdtemp,
@@ -181,4 +183,70 @@ test('prioritizes corrupted storage over active locks', async t => {
 
     assert.equal(report.recoveryCandidate, false);
   }, filePath);
+});
+test('identifies abandoned locks as recovery candidates', {
+  timeout: 10000
+}, async t => {
+
+  const filePath = await temporaryStorage(t);
+  const lockPath = `${filePath}.lock`;
+
+  const child = spawn(
+    process.execPath,
+    ['-e', 'setInterval(() => {}, 1000)'],
+    { stdio: 'ignore' }
+  );
+
+  const exited = once(child, 'exit');
+
+  t.after(async () => {
+    if (
+      child.exitCode === null &&
+      child.signalCode === null
+    ) {
+      child.kill();
+      await exited;
+    }
+  });
+
+  await once(child, 'spawn');
+
+  const original = JSON.stringify({
+    pid: child.pid,
+    createdAt: new Date().toISOString()
+  });
+
+  await writeFile(lockPath, original, 'utf8');
+
+  const active = await inspectRecovery({
+    filePath
+  });
+
+  assert.equal(active.status, 'active-execution');
+  assert.equal(active.recoveryCandidate, false);
+
+  child.kill();
+  await exited;
+
+  const abandoned = await inspectRecovery({
+    filePath
+  });
+
+  assert.equal(
+    abandoned.status,
+    'recovery-review-required'
+  );
+
+  assert.equal(abandoned.recoveryCandidate, true);
+  assert.equal(abandoned.recoveryPerformed, false);
+
+  assert.equal(
+    abandoned.locks.storage.status,
+    'potentially-abandoned'
+  );
+
+  assert.equal(
+    await readFile(lockPath, 'utf8'),
+    original
+  );
 });
