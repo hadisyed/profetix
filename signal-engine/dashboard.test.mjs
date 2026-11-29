@@ -1,7 +1,10 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
-
+import { withStorageLock } from './lock.mjs';
+import {
+  getSchedulerLockTarget
+} from './scheduler-runtime.mjs';
 import {
   mkdtemp,
   rm,
@@ -211,4 +214,90 @@ test('handles corrupted opportunity storage', async (t) => {
   assert.equal(dashboard.availability.opportunities, false);
   assert.equal(dashboard.metrics.totalOpportunities, null);
   assert.deepEqual(dashboard.topOpportunities, []);
+});
+test('exposes unified recovery diagnostics', async t => {
+  const paths = await temporaryStorage(t);
+
+  const dashboard = await getDashboardData(paths);
+
+  assert.equal(
+    dashboard.metrics.schedulerLockStatus,
+    'unlocked'
+  );
+
+  assert.deepEqual(dashboard.recovery, {
+    status: 'no-recovery-required',
+    candidate: false,
+    performed: false
+  });
+});
+
+test('reports normal scheduler activity safely', async t => {
+  const paths = await temporaryStorage(t);
+
+  await withStorageLock(async () => {
+    const dashboard = await getDashboardData(paths);
+
+    assert.equal(
+      dashboard.metrics.schedulerLockStatus,
+      'active'
+    );
+
+    assert.equal(dashboard.actionRequired, false);
+    assert.equal(dashboard.recovery.candidate, false);
+    assert.equal(dashboard.recovery.performed, false);
+
+    assert.equal(
+      dashboard.recovery.status,
+      'active-execution'
+    );
+
+  }, getSchedulerLockTarget(paths.filePath));
+});
+
+test('exposes unknown scheduler locks as issues', async t => {
+  const paths = await temporaryStorage(t);
+
+  await writeFile(
+    `${getSchedulerLockTarget(paths.filePath)}.lock`,
+    '{}',
+    'utf8'
+  );
+
+  const dashboard = await getDashboardData(paths);
+
+  assert.equal(
+    dashboard.metrics.schedulerLockStatus,
+    'unknown'
+  );
+
+  assert.equal(dashboard.status, 'attention-required');
+  assert.equal(dashboard.actionRequired, true);
+  assert.equal(dashboard.recovery.candidate, false);
+  assert.equal(dashboard.recovery.performed, false);
+
+  assert.equal(
+    dashboard.recovery.status,
+    'manual-investigation-required'
+  );
+});
+
+test('exposes storage corruption without performing recovery', async t => {
+  const paths = await temporaryStorage(t);
+
+  await writeFile(
+    paths.filePath,
+    '{invalid',
+    'utf8'
+  );
+
+  const dashboard = await getDashboardData(paths);
+
+  assert.equal(dashboard.actionRequired, true);
+
+  assert.deepEqual(dashboard.recovery, {
+    status: 'storage-review-required',
+    candidate: false,
+    performed: false
+  });
 });

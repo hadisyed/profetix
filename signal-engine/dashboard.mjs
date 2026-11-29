@@ -169,9 +169,14 @@ export async function getDashboardData({
         ? health.monitoring.lastSuccessfulExecution
         : null,
 
-      lockStatus: health.lock.status
+      lockStatus: health.lock.status,
+schedulerLockStatus: health.schedulerLock.status
     },
-
+recovery: {
+  status: health.recoveryStatus,
+  candidate: health.recoveryCandidate,
+  performed: false
+},
     availability: {
       history: historyAvailable,
       opportunities: opportunitiesAvailable

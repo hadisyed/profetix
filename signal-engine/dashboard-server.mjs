@@ -265,6 +265,20 @@ async function refresh() {
       'Storage lock',
       data.metrics.lockStatus
     );
+    addMetric(
+  'Scheduler lock',
+  data.metrics.schedulerLockStatus
+);
+
+addMetric(
+  'Recovery status',
+  data.recovery.status
+);
+
+addMetric(
+  'Recovery candidate',
+  data.recovery.candidate ? 'Yes' : 'No'
+);
 
     byId('issues').replaceChildren();
 

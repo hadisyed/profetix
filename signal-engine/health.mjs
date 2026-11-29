@@ -1,7 +1,7 @@
 
 import { loadExecutionHistory } from './monitor.mjs';
 import { loadOpportunities } from './storage.mjs';
-import { inspectStorageLock } from './lock.mjs';
+import { inspectRecovery } from './recovery.mjs';
 import { pathToFileURL } from 'node:url';
 
 // Profetix Engine Health Reporting v0.1
@@ -16,7 +16,9 @@ export async function getEngineHealth({
   let history = [];
   let opportunities = [];
   let lock = { status: 'unknown' };
-
+let schedulerLock = { status: 'unknown' };
+let recoveryStatus = 'unknown';
+let recoveryCandidate = false;
   let historyReadable = true;
   let storageReadable = true;
 
@@ -35,10 +37,18 @@ export async function getEngineHealth({
   }
 
   try {
-    lock = await inspectStorageLock(filePath);
-  } catch {
-    issues.push('Execution lock inspection failed');
-  }
+  const recovery = await inspectRecovery({
+    filePath
+  });
+
+  lock = recovery.locks.storage;
+  schedulerLock = recovery.locks.scheduler;
+  recoveryStatus = recovery.status;
+  recoveryCandidate = recovery.recoveryCandidate;
+
+} catch {
+  issues.push('Recovery diagnostics unavailable');
+}
 
   let invalidEvents = 0;
 
@@ -123,7 +133,15 @@ export async function getEngineHealth({
   if (lock.status === 'unknown') {
     issues.push('Execution lock status is unknown');
   }
+if (
+  schedulerLock.status === 'potentially-abandoned'
+) {
+  issues.push('Potentially abandoned scheduler lock');
+}
 
+if (schedulerLock.status === 'unknown') {
+  issues.push('Scheduler lock status is unknown');
+}
   if (unfinished.length > 0) {
     issues.push('Unfinished execution records detected');
   }
@@ -172,7 +190,10 @@ export async function getEngineHealth({
         : null
     },
 
-    lock
+    lock,
+schedulerLock,
+recoveryStatus,
+recoveryCandidate
   };
 }
 
