@@ -1,8 +1,9 @@
-
+﻿
 import { createServer } from 'node:http';
+import { pathToFileURL } from 'node:url';
 import { getDashboardData } from './dashboard.mjs';
 
-// Profetix Local Dashboard Server v0.1
+// Profetix Local Dashboard Server v0.2
 
 const HOST = '127.0.0.1';
 const PORT = 8787;
@@ -355,75 +356,101 @@ setInterval(refresh, 30000);
 </body>
 </html>`;
 
-const server = createServer(async (req, res) => {
-  res.setHeader('Cache-Control', 'no-store');
-  res.setHeader('X-Content-Type-Options', 'nosniff');
-  res.setHeader('X-Frame-Options', 'DENY');
-  res.setHeader(
-    'Content-Security-Policy',
-    "default-src 'none'; " +
-    "script-src 'unsafe-inline'; " +
-    "style-src 'unsafe-inline'; " +
-    "connect-src 'self'; " +
-    "frame-ancestors 'none'; " +
-    "base-uri 'none'; form-action 'none'"
-  );
+export function createDashboardServer({
+  loadDashboard = getDashboardData
+} = {}) {
+  const server = createServer(async (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Frame-Options', 'DENY');
+    res.setHeader('Referrer-Policy', 'no-referrer');
 
-  if (req.headers.host !== HOST + ':' + PORT) {
-    res.writeHead(403);
-    res.end('Forbidden');
-    return;
-  }
+    res.setHeader(
+      'Content-Security-Policy',
+      "default-src 'none'; " +
+      "script-src 'unsafe-inline'; " +
+      "style-src 'unsafe-inline'; " +
+      "connect-src 'self'; " +
+      "frame-ancestors 'none'; " +
+      "base-uri 'none'; form-action 'none'"
+    );
 
-  if (req.method !== 'GET') {
-    res.writeHead(405, { Allow: 'GET' });
-    res.end('Method not allowed');
-    return;
-  }
+    const address = server.address();
 
-  if (req.url === '/') {
-    res.writeHead(200, {
-      'Content-Type': 'text/html; charset=utf-8'
-    });
+    const expectedHost =
+      HOST + ':' + address.port;
 
-    res.end(page);
-    return;
-  }
-
-  if (req.url === '/api/dashboard') {
-    try {
-      const data = await getDashboardData();
-
-      res.writeHead(200, {
-        'Content-Type': 'application/json; charset=utf-8'
-      });
-
-      res.end(JSON.stringify(data));
-
-    } catch {
-      res.writeHead(500, {
-        'Content-Type': 'application/json'
-      });
-
-      res.end(JSON.stringify({
-        error: 'Dashboard unavailable'
-      }));
+    if (
+      req.socket.localAddress !== HOST ||
+      req.socket.remoteAddress !== HOST ||
+      req.headers.host !== expectedHost
+    ) {
+      res.writeHead(403);
+      res.end('Forbidden');
+      return;
     }
 
-    return;
-  }
+    if (req.method !== 'GET') {
+      res.writeHead(405, { Allow: 'GET' });
+      res.end('Method not allowed');
+      return;
+    }
 
-  res.writeHead(404);
-  res.end('Not found');
-});
+    if (req.url === '/') {
+      res.writeHead(200, {
+        'Content-Type': 'text/html; charset=utf-8'
+      });
 
-server.on('error', error => {
-  console.error('Dashboard server:', error.code);
-  process.exitCode = 1;
-});
+      res.end(page);
+      return;
+    }
 
-server.listen(PORT, HOST, () => {
-  console.log('Profetix Intelligence Control Centre');
-  console.log('http://' + HOST + ':' + PORT);
-  console.log('Press Ctrl+C to stop the server.');
-});
+    if (req.url === '/api/dashboard') {
+      try {
+        const data = await loadDashboard();
+        const body = JSON.stringify(data);
+
+        res.writeHead(200, {
+          'Content-Type': 'application/json; charset=utf-8'
+        });
+
+        res.end(body);
+
+      } catch {
+        res.writeHead(500, {
+          'Content-Type': 'application/json; charset=utf-8'
+        });
+
+        res.end(JSON.stringify({
+          error: 'Dashboard unavailable'
+        }));
+      }
+
+      return;
+    }
+
+    res.writeHead(404);
+    res.end('Not found');
+  });
+
+  return server;
+}
+
+if (
+  process.argv[1] &&
+  import.meta.url ===
+    pathToFileURL(process.argv[1]).href
+) {
+  const server = createDashboardServer();
+
+  server.on('error', error => {
+    console.error('Dashboard server:', error.code);
+    process.exitCode = 1;
+  });
+
+  server.listen(PORT, HOST, () => {
+    console.log('Profetix Intelligence Control Centre');
+    console.log('http://' + HOST + ':' + PORT);
+    console.log('Press Ctrl+C to stop the server.');
+  });
+}
