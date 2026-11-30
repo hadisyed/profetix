@@ -1,5 +1,6 @@
 
 import { calculateScore } from './scoring.mjs';
+import { assessCommercialOpportunity } from './commercial.mjs';
 import { collectJobs } from './collector.mjs';
 import { filterRelevantJobs } from './filter.mjs';
 import { pathToFileURL } from 'node:url';
@@ -62,6 +63,11 @@ export function scoreLiveJobs(jobs) {
     };
 
     const score = calculateScore(breakdown);
+    const commercial = assessCommercialOpportunity({
+  company: job.company,
+  title: job.title,
+  score
+});
 
     return [{
       company: job.company,
@@ -75,6 +81,7 @@ export function scoreLiveJobs(jobs) {
       score,
       breakdown,
       opportunity: job.suggestedOpportunity,
+      commercial,
       priority: 'verify or refresh',
       status: 'manual review required',
       outreachAuthorized: false

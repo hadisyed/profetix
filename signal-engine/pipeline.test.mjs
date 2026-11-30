@@ -117,3 +117,111 @@ test('rejects URLs containing credentials', () => {
 
   assert.equal(result.length, 0);
 });
+
+test('automatically enriches qualified business signals', () => {
+  const results = scoreLiveJobs([{
+    company: 'Example Real Estate Agency',
+    jobId: 1001,
+    title: 'Administrative Coordinator',
+    source: 'https://example.com/jobs/1001'
+  }]);
+
+  assert.equal(results.length, 1);
+
+  const commercial = results[0].commercial;
+
+  assert.ok(commercial);
+  assert.equal(commercial.opportunityScore, 55);
+  assert.equal(commercial.solutionFit, 25);
+
+  assert.equal(
+    commercial.recommendedOffering.name,
+    'AI Automation Toolkit'
+  );
+
+  assert.equal(
+    commercial.recommendedOffering.priceCAD,
+    199
+  );
+});
+
+test('pipeline does not invent financial estimates', () => {
+  const [result] = scoreLiveJobs([{
+    company: 'Example Business',
+    jobId: 1002,
+    title: 'Marketing Manager',
+    source: 'https://example.com/jobs/1002'
+  }]);
+
+  assert.equal(
+    result.commercial.financialStatus,
+    'assumptions-required'
+  );
+
+  assert.equal(
+    result.commercial.financialAssessment,
+    null
+  );
+});
+
+test('pipeline preserves commercial safety safeguards', () => {
+  const [result] = scoreLiveJobs([{
+    company: 'Example Business',
+    jobId: 1003,
+    title: 'Customer Support Specialist',
+    source: 'https://example.com/jobs/1003',
+    outreachAuthorized: true,
+    purchasingIntent: 'confirmed'
+  }]);
+
+  assert.equal(result.outreachAuthorized, false);
+
+  assert.equal(
+    result.commercial.outreachAuthorized,
+    false
+  );
+
+  assert.equal(
+    result.commercial.manualReviewRequired,
+    true
+  );
+
+  assert.equal(
+    result.commercial.purchasingIntent,
+    'unknown'
+  );
+
+  assert.equal(
+    result.commercial.evidenceStatus,
+    'unverified'
+  );
+});
+
+test('pipeline matches different commercial offerings', () => {
+  const results = scoreLiveJobs([
+    {
+      company: 'Example Agency',
+      jobId: 1004,
+      title: 'Administrative Assistant',
+      source: 'https://example.com/jobs/1004'
+    },
+    {
+      company: 'Example Studio',
+      jobId: 1005,
+      title: 'Marketing Manager',
+      source: 'https://example.com/jobs/1005'
+    }
+  ]);
+
+  assert.equal(results.length, 2);
+
+  assert.equal(
+    results[0].commercial.recommendedOffering.tier,
+    2
+  );
+
+  assert.equal(
+    results[1].commercial.recommendedOffering.tier,
+    1
+  );
+});
