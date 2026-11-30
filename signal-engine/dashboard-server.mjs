@@ -146,6 +146,16 @@ footer {
   <h2>Operational metrics</h2>
   <section class="grid" id="metrics"></section>
 
+  <h2>Commercial intelligence</h2>
+<section class="grid" id="commercial-metrics"></section>
+
+<section class="panel">
+  <h2>Product recommendations</h2>
+  <div id="recommendations"></div>
+  <p class="muted">
+    Recommendations are hypotheses, not confirmed sales.
+  </p>
+</section>
   <section class="panel">
     <h2>Issues requiring attention</h2>
     <div id="issues"></div>
@@ -177,7 +187,7 @@ function addEntry(container, text) {
   container.appendChild(entry);
 }
 
-function addMetric(label, value) {
+function addMetric(label, value, containerId = 'metrics') {
   const card = document.createElement('div');
   card.className = 'metric';
 
@@ -190,7 +200,7 @@ function addMetric(label, value) {
   number.textContent = value ?? 'Unavailable';
 
   card.append(heading, number);
-  byId('metrics').appendChild(card);
+  byId(containerId).appendChild(card);
 }
 
 let loading = false;
@@ -279,7 +289,59 @@ addMetric(
   'Recovery candidate',
   data.recovery.candidate ? 'Yes' : 'No'
 );
+byId('commercial-metrics').replaceChildren();
+byId('recommendations').replaceChildren();
 
+const commercial = data.commercialMetrics;
+
+addMetric(
+  'Commercial assessments',
+  commercial?.totalAssessments,
+  'commercial-metrics'
+);
+
+addMetric(
+  'Awaiting manual review',
+  commercial?.awaitingManualReview,
+  'commercial-metrics'
+);
+
+addMetric(
+  'Financial assumptions required',
+  commercial?.financialAssumptionsRequired,
+  'commercial-metrics'
+);
+
+addMetric(
+  'Verified purchasing intent',
+  commercial?.verifiedPurchasingIntent,
+  'commercial-metrics'
+);
+
+if (commercial) {
+  addEntry(
+    byId('recommendations'),
+    'AI Business Starter Kit (CA$49): ' +
+    commercial.starterKitRecommendations
+  );
+
+  addEntry(
+    byId('recommendations'),
+    'AI Automation Toolkit (CA$199): ' +
+    commercial.automationToolkitRecommendations
+  );
+
+  addEntry(
+    byId('recommendations'),
+    'Custom Intelligent Solutions: ' +
+    commercial.customSolutionRecommendations
+  );
+} else {
+  addEntry(
+    byId('recommendations'),
+    'Commercial intelligence unavailable.'
+  );
+}
     byId('issues').replaceChildren();
 
     if (!data.issues.length) {
@@ -327,14 +389,75 @@ addMetric(
     }
 
     for (const item of data.topOpportunities) {
-      addEntry(
-        byId('opportunities'),
-        item.company + ' | ' +
-        (item.title ?? 'Untitled') +
-        ' | Score: ' + item.score +
-        ' | Manual review required'
-      );
-    }
+  const container = document.createElement('div');
+  container.className = 'entry';
+
+  addEntry(
+    container,
+    item.company + ' | ' +
+    (item.title ?? 'Untitled') +
+    ' | Score: ' + item.score
+  );
+
+  const assessment = item.commercial;
+
+  if (assessment) {
+    addEntry(
+      container,
+      'Opportunity: ' + assessment.opportunity
+    );
+
+    addEntry(
+      container,
+      'Recommended offering: ' +
+      assessment.recommendedOffering.name
+    );
+
+    addEntry(
+      container,
+      'Potential pain points: ' +
+      assessment.potentialPainPoints.join('; ')
+    );
+
+    addEntry(
+      container,
+      'Proposed solutions: ' +
+      assessment.proposedSolutions.join('; ')
+    );
+
+    addEntry(
+      container,
+      'Potential benefits: ' +
+      assessment.potentialBenefits.join('; ')
+    );
+
+    addEntry(
+      container,
+      'Validation questions: ' +
+      assessment.validationQuestions.join('; ')
+    );
+
+    addEntry(
+      container,
+      'Financial assessment: Assumptions required'
+    );
+
+    addEntry(
+      container,
+      'Purchasing intent: Unknown'
+    );
+  } else {
+    addEntry(
+      container,
+      'Commercial assessment unavailable.'
+    );
+  }
+
+  addEntry(container, 'Manual review required');
+  addEntry(container, 'Outreach authorized: No');
+
+  byId('opportunities').appendChild(container);
+}
 
   } catch {
     byId('status').textContent =
@@ -349,11 +472,13 @@ addMetric(
       'Refresh failed.';
 
     for (const id of [
-      'metrics',
-      'issues',
-      'executions',
-      'opportunities'
-    ]) {
+  'metrics',
+  'commercial-metrics',
+  'recommendations',
+  'issues',
+  'executions',
+  'opportunities'
+]){
       byId(id).replaceChildren();
     }
 

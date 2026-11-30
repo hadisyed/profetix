@@ -301,3 +301,233 @@ test('exposes storage corruption without performing recovery', async t => {
     performed: false
   });
 });
+// Commercial dashboard integration tests
+
+function commercialRecord(jobId = 1001) {
+  return {
+    company: 'Example Real Estate Agency',
+    jobId,
+    title: 'Administrative Coordinator',
+    score: 55,
+    opportunity: 'Administrative automation',
+    commercial: {
+      version: '0.1.0'
+    }
+  };
+}
+
+test('reports empty commercial metrics', async t => {
+  const paths = await temporaryStorage(t);
+  const dashboard = await getDashboardData(paths);
+
+  assert.deepEqual(dashboard.commercialMetrics, {
+    totalAssessments: 0,
+    awaitingManualReview: 0,
+    financialAssumptionsRequired: 0,
+    verifiedPurchasingIntent: 0,
+    starterKitRecommendations: 0,
+    automationToolkitRecommendations: 0,
+    customSolutionRecommendations: 0
+  });
+});
+
+test('exposes commercial opportunity assessments', async t => {
+  const paths = await temporaryStorage(t);
+
+  await saveOpportunities([
+    commercialRecord()
+  ], paths.filePath);
+
+  const dashboard = await getDashboardData(paths);
+  const commercial =
+    dashboard.topOpportunities[0].commercial;
+
+  assert.ok(commercial);
+
+  assert.equal(
+    commercial.opportunity,
+    'Administrative automation'
+  );
+
+  assert.equal(commercial.solutionFit, 25);
+  assert.ok(commercial.potentialPainPoints.length);
+  assert.ok(commercial.proposedSolutions.length);
+  assert.ok(commercial.validationQuestions.length);
+});
+
+test('counts commercial product recommendations', async t => {
+  const paths = await temporaryStorage(t);
+
+  await saveOpportunities([
+    commercialRecord()
+  ], paths.filePath);
+
+  const dashboard = await getDashboardData(paths);
+
+  assert.equal(
+    dashboard.commercialMetrics.totalAssessments,
+    1
+  );
+
+  assert.equal(
+    dashboard.commercialMetrics
+      .automationToolkitRecommendations,
+    1
+  );
+
+  assert.equal(
+    dashboard.topOpportunities[0]
+      .commercial.recommendedOffering.priceCAD,
+    199
+  );
+});
+
+test('counts assessments beyond display limit', async t => {
+  const paths = await temporaryStorage(t);
+
+  await saveOpportunities([
+    commercialRecord(1001),
+    commercialRecord(1002),
+    commercialRecord(1003)
+  ], paths.filePath);
+
+  const dashboard = await getDashboardData({
+    ...paths,
+    limit: 1
+  });
+
+  assert.equal(dashboard.topOpportunities.length, 1);
+
+  assert.equal(
+    dashboard.commercialMetrics.totalAssessments,
+    3
+  );
+
+  assert.equal(
+    dashboard.commercialMetrics.awaitingManualReview,
+    3
+  );
+});
+
+test('preserves commercial financial safeguards', async t => {
+  const paths = await temporaryStorage(t);
+
+  await saveOpportunities([
+    commercialRecord()
+  ], paths.filePath);
+
+  const dashboard = await getDashboardData(paths);
+  const commercial =
+    dashboard.topOpportunities[0].commercial;
+
+  assert.equal(
+    commercial.financialStatus,
+    'assumptions-required'
+  );
+
+  assert.equal(commercial.financialAssessment, null);
+
+  assert.equal(
+    dashboard.commercialMetrics
+      .financialAssumptionsRequired,
+    1
+  );
+});
+
+test('rejects unverified stored commercial claims', async t => {
+  const paths = await temporaryStorage(t);
+
+  const record = commercialRecord();
+
+  record.commercial = {
+    purchasingIntent: 'verified',
+    outreachAuthorized: true,
+    manualReviewRequired: false,
+    evidenceStatus: 'verified',
+    financialAssessment: {
+      guaranteedSavings: true
+    },
+    internalSecret: 'private-commercial-value'
+  };
+
+  await saveOpportunities([
+    record
+  ], paths.filePath);
+
+  const dashboard = await getDashboardData(paths);
+  const commercial =
+    dashboard.topOpportunities[0].commercial;
+
+  assert.equal(commercial.purchasingIntent, 'unknown');
+  assert.equal(commercial.evidenceStatus, 'unverified');
+  assert.equal(commercial.outreachAuthorized, false);
+  assert.equal(commercial.manualReviewRequired, true);
+  assert.equal(commercial.financialAssessment, null);
+
+  assert.equal(
+    dashboard.commercialMetrics.verifiedPurchasingIntent,
+    0
+  );
+
+  assert.equal(
+    JSON.stringify(dashboard)
+      .includes('private-commercial-value'),
+    false
+  );
+});
+
+test('supports legacy opportunities without assessments', async t => {
+  const paths = await temporaryStorage(t);
+
+  await saveOpportunities([{
+    company: 'Legacy Company',
+    jobId: 1001,
+    score: 40
+  }], paths.filePath);
+
+  const dashboard = await getDashboardData(paths);
+
+  assert.equal(dashboard.metrics.totalOpportunities, 1);
+  assert.equal(dashboard.commercialMetrics.totalAssessments, 0);
+  assert.equal(dashboard.topOpportunities[0].commercial, null);
+});
+
+test('handles malformed commercial assessment fields', async t => {
+  const paths = await temporaryStorage(t);
+
+  await saveOpportunities([
+    {
+      ...commercialRecord(1001),
+      commercial: 'invalid'
+    },
+    {
+      ...commercialRecord(1002),
+      commercial: []
+    }
+  ], paths.filePath);
+
+  const dashboard = await getDashboardData(paths);
+
+  assert.equal(dashboard.metrics.totalOpportunities, 2);
+  assert.equal(dashboard.commercialMetrics.totalAssessments, 0);
+
+  for (const item of dashboard.topOpportunities) {
+    assert.equal(item.commercial, null);
+  }
+});
+
+test('reports unavailable commercial metrics on storage corruption', async t => {
+  const paths = await temporaryStorage(t);
+
+  await writeFile(
+    paths.filePath,
+    'invalid JSON',
+    'utf8'
+  );
+
+  const dashboard = await getDashboardData(paths);
+
+  assert.equal(dashboard.commercialMetrics, null);
+  assert.equal(dashboard.actionRequired, true);
+  assert.equal(dashboard.availability.opportunities, false);
+});

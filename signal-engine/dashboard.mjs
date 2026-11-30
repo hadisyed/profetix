@@ -1,4 +1,4 @@
-
+import { assessCommercialOpportunity } from './commercial.mjs';
 import { getEngineHealth } from './health.mjs';
 import { loadExecutionHistory } from './monitor.mjs';
 import { loadOpportunities } from './storage.mjs';
@@ -7,10 +7,69 @@ import { pathToFileURL } from 'node:url';
 // Profetix Operational Dashboard v0.1
 
 const validStatuses = new Set([
+  
   'started',
   'succeeded',
   'failed'
 ]);
+function summarizeCommercial(item) {
+  if (
+    !item.commercial ||
+    typeof item.commercial !== 'object' ||
+    Array.isArray(item.commercial)
+  ) {
+    return null;
+  }
+
+  try {
+    const assessment = assessCommercialOpportunity({
+      company: item.company,
+      title: item.title,
+      score: item.score
+    });
+
+    if (!assessment) return null;
+
+    return {
+      opportunity: assessment.opportunity,
+      solutionFit: assessment.solutionFit,
+
+      potentialPainPoints:
+        assessment.potentialPainPoints,
+
+      proposedSolutions:
+        assessment.proposedSolutions,
+
+      potentialBenefits:
+        assessment.potentialBenefits,
+
+      recommendedOffering:
+        assessment.recommendedOffering,
+
+      expansionOffering:
+        assessment.expansionOffering,
+
+      validationQuestions:
+        assessment.validationQuestions,
+
+      financialStatus: 'assumptions-required',
+      financialAssessment: null,
+
+      evidenceStatus: 'unverified',
+      purchasingIntent: 'unknown',
+      recommendationStatus: 'hypothesis',
+
+      evidenceLimitations:
+        assessment.evidenceLimitations,
+
+      manualReviewRequired: true,
+      outreachAuthorized: false
+    };
+
+  } catch {
+    return null;
+  }
+}
 
 export async function getDashboardData({
   filePath,
@@ -30,8 +89,18 @@ export async function getDashboardData({
     monitorPath
   });
 
-  let recentExecutions = [];
-  let topOpportunities = [];
+let recentExecutions = [];
+let topOpportunities = [];
+
+let commercialMetrics = {
+  totalAssessments: 0,
+  awaitingManualReview: 0,
+  financialAssumptionsRequired: 0,
+  verifiedPurchasingIntent: 0,
+  starterKitRecommendations: 0,
+  automationToolkitRecommendations: 0,
+  customSolutionRecommendations: 0
+};
 
   let historyAvailable = health.monitoring.readable;
   let opportunitiesAvailable = health.storage.readable;
@@ -91,23 +160,62 @@ export async function getDashboardData({
       const opportunities =
         await loadOpportunities(filePath);
 
-      topOpportunities = opportunities
-        .sort((a, b) => b.score - a.score)
-        .slice(0, limit)
-        .map(item => ({
-          company: item.company,
-          jobId: item.jobId,
-          title: typeof item.title === 'string'
-            ? item.title
-            : null,
-          score: item.score,
-          opportunity:
-            typeof item.opportunity === 'string'
-              ? item.opportunity
-              : null,
-          status: 'manual review required',
-          outreachAuthorized: false
-        }));
+     const assessedOpportunities = opportunities.map(item => ({
+  company: item.company,
+  jobId: item.jobId,
+
+  title: typeof item.title === 'string'
+    ? item.title
+    : null,
+
+  score: item.score,
+
+  opportunity:
+    typeof item.opportunity === 'string'
+      ? item.opportunity
+      : null,
+
+  commercial: summarizeCommercial(item),
+
+  status: 'manual review required',
+  outreachAuthorized: false
+}));
+
+const commercialAssessments =
+  assessedOpportunities
+    .map(item => item.commercial)
+    .filter(Boolean);
+
+commercialMetrics.totalAssessments =
+  commercialAssessments.length;
+
+commercialMetrics.awaitingManualReview =
+  commercialAssessments.length;
+
+commercialMetrics.financialAssumptionsRequired =
+  commercialAssessments.filter(
+    item =>
+      item.financialStatus === 'assumptions-required'
+  ).length;
+
+commercialMetrics.starterKitRecommendations =
+  commercialAssessments.filter(
+    item => item.recommendedOffering?.tier === 1
+  ).length;
+
+commercialMetrics.automationToolkitRecommendations =
+  commercialAssessments.filter(
+    item => item.recommendedOffering?.tier === 2
+  ).length;
+
+commercialMetrics.customSolutionRecommendations =
+  commercialAssessments.filter(
+    item => item.recommendedOffering?.tier === 3
+  ).length;
+
+topOpportunities = assessedOpportunities
+  .sort((a, b) => b.score - a.score)
+  .slice(0, limit);
 
     } catch {
       opportunitiesAvailable = false;
@@ -182,8 +290,12 @@ recovery: {
       opportunities: opportunitiesAvailable
     },
 
-    recentExecutions,
-    topOpportunities
+    commercialMetrics: opportunitiesAvailable
+  ? commercialMetrics
+  : null,
+
+recentExecutions,
+topOpportunities
   };
 }
 
