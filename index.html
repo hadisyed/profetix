@@ -338,8 +338,29 @@
       }
     }
   </style>
+  <link rel="stylesheet" href="assets/profetix.css">
+<style>
+.px-site .px-brand {display:inline-flex;flex-direction:column;align-items:flex-start;gap:8px;flex-shrink:0;text-decoration:none}
+.px-brand .px-tagline {font-size:.58rem;letter-spacing:.19em}
+.px-site header {background:var(--px-bg);border-bottom:1px solid var(--px-border)}
+.px-site .nav {max-width:var(--px-container);gap:1.25rem}
+.px-site nav {gap:1.25rem}
+.px-site nav a {color:var(--px-muted)}
+.px-site nav a:hover,.px-site nav a.active {color:var(--px-accent)}
+.px-site .mobile-menu {display:none;background:var(--px-bg)}
+.px-site .btn-primary {background:var(--px-accent);color:var(--px-bg);box-shadow:none}
+.px-site .btn-primary:hover {background:var(--px-accent-hover)}
+.px-site .btn-secondary {color:var(--px-text);border-color:var(--px-border)}
+@media(max-width:1100px){
+.px-site nav,.px-site .nav > .px-button {display:none}
+.px-site .mobile-nav-toggle {display:inline-flex;cursor:pointer;background:none;border:1px solid var(--px-border);border-radius:8px;color:var(--px-text);padding:8px 12px}
+.px-site .mobile-menu.show {display:block}
+.px-site .mobile-menu a {display:block;padding:14px 24px;border-bottom:1px solid var(--px-border);color:var(--px-text)}
+}
+@media(max-width:600px){.px-brand .px-logo{font-size:1.65rem}.px-brand .px-tagline{font-size:.48rem}.px-site .nav{padding:1rem;gap:.75rem}}
+</style>
 </head>
-<body>
+<body class="px-site">
   <script>
   function onClick(e) {
     e.preventDefault();
@@ -348,72 +369,105 @@
     });
   }
 </script>
-  
+
   <header>
     <div class="nav">
-      <div class="logo">
-        <div class="logo-badge">PX</div>
-        PROFETIX
-      </div>
+      <a href="#home" class="px-brand" aria-label="Profetix home">
+        <span class="px-logo">profetix<span class="px-logo-dot">.</span></span>
+        <span class="px-tagline">Built for Tomorrow</span>
+      </a>
           <script src="https://www.google.com/recaptcha/api.js" async defer></script>
-      <nav>
+      <nav aria-label="Main navigation">
         <a href="#home" class="active">Home</a>
-        <a href="#services">Services</a>
-        <a href="#ai-solutions">AI Solutions</a>
+        <a href="#ai-solutions">AI Products</a>
+        <a href="#services">Solutions</a>
+        <a href="lead-intelligence.html">Intelligence</a>
         <a href="#projects">Projects</a>
-        <a href="#about">Why Profetix</a>
-        <a href="#contact">Contact</a>
+        <a href="#about">About</a>
       </nav>
-      <button class="nav-btn" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">
-        Book a consult
-      </button>
-      <button class="mobile-nav-toggle" onclick="toggleMenu()">☰</button>
-    </div>
-    <div id="mobileMenu" class="mobile-menu">
-      <!-- <a href="#home" onclick="toggleMenu()">Home</a>
-      <a href="#services" onclick="toggleMenu()">Services</a>
-      <a href="#about" onclick="toggleMenu()">Why Profetix</a>
-      <a href="#contact" onclick="toggleMenu()">Contact</a> -->
-    </div>
+      <a href="#contact" class="px-button px-button-primary">Free AI Review</a>
+
+<button
+    type="button"
+    class="mobile-nav-toggle"
+    aria-label="Toggle navigation"
+    aria-controls="mobileMenu"
+    aria-expanded="false"
+    onclick="toggleMenu()">
+    &#9776;
+</button>
+</div>
+
+<div id="mobileMenu" class="mobile-menu">
+    <a href="#home" onclick="toggleMenu()">Home</a>
+    <a href="#ai-solutions" onclick="toggleMenu()">AI Products</a>
+    <a href="#services" onclick="toggleMenu()">Solutions</a>
+    <a href="lead-intelligence.html">Intelligence</a>
+    <a href="#projects" onclick="toggleMenu()">Projects</a>
+    <a href="#about" onclick="toggleMenu()">About</a>
+    <a href="#contact" onclick="toggleMenu()">Free AI Review</a>
+</div>
+
   </header>
 
   <main>
-    <section id="home" class="hero">
-      <div>
-        <div class="hero-tag">
-          <span>👋</span> <span>Hi, I'm Hadi — Tech Consultant</span>
+
+<section id="home" class="hero">
+    <div>
+        <div class="px-tagline">
+            Profetix AI Digital Studio
         </div>
-        <h1>Modern computer consulting for teams that want to work smarter.</h1>
-        <p>Profetix helps businesses choose, secure, and optimize their technology — from infrastructure and cloud to workflow automations and support. Practical, clear, and tailored to your stack.</p>
+
+        <div class="px-brand-divider"></div>
+
+        <h1>Intelligence meets excellence.</h1>
+
+        <h2 class="px-muted">
+            Creating possibilities through technology.
+        </h2>
+
+        <p>
+            Reduce repetitive work, simplify business
+            operations and unlock new opportunities
+            with practical AI solutions designed
+            around your business.
+        </p>
+
         <div class="hero-actions">
-          <a href="#contact" class="btn-primary">Request a call →</a>
-          <a href="#services" class="btn-secondary">View services</a>
+            <a href="#ai-solutions"
+               class="px-button px-button-primary">
+                Explore AI Products &rarr;
+            </a>
+
+            <a href="#contact"
+               class="px-button px-button-secondary">
+                Free AI Review
+            </a>
         </div>
-      </div>
-      <div class="hero-card">
-        <div class="hero-card-title">
-          <h2>Why work with Profetix?</h2>
-          <span style="color:var(--muted);font-size:0.7rem">Led by Hadi</span>
+    </div>
+
+    <div class="px-card">
+        <div class="px-tagline">Designed for business</div>
+
+        <h2>Maximum value. Minimal intervention.</h2>
+
+        <div class="px-card">
+            <h3 class="px-accent">Save time</h3>
+            <p>Reduce repetitive administrative work.</p>
         </div>
-        <div class="metric-grid">
-          <div class="metric">
-            <div class="metric-label">Core focus</div>
-            <div class="metric-value" style="font-size:1rem;">Computers & IT</div>
-            <p style="color:var(--muted);font-size:0.7rem;">Strategy, setup, troubleshooting</p>
-          </div>
-          <div class="metric">
-            <div class="metric-label">Engagements</div>
-            <div class="metric-value">Flexible</div>
-            <p style="color:var(--muted);font-size:0.7rem;">Hourly or project-based</p>
-          </div>
-          <div class="metric">
-            <div class="metric-label">Response</div>
-            <div class="metric-value">Fast</div>
-            <p style="color:var(--muted);font-size:0.7rem;">Direct access to Hadi</p>
-          </div>
+
+        <div class="px-card">
+            <h3 class="px-accent">Simplify operations</h3>
+            <p>Build more efficient business workflows.</p>
         </div>
-      </div>
-    </section>
+
+        <div class="px-card">
+            <h3 class="px-accent">Enable growth</h3>
+            <p>Make better-informed business decisions.</p>
+        </div>
+    </div>
+</section>
+
 
     <section id="services">
       <h2 class="section-title">Consulting services</h2>
@@ -443,24 +497,189 @@
     </section>
 
 
+
 <section id="ai-solutions" aria-labelledby="ai-heading">
-  <div class="hero-tag">PROFETIX AI DIGITAL STUDIO</div>
-  <h2 class="section-title" id="ai-heading">AI tools that solve real business problems</h2>
-  <p class="muted">Start with practical resources, automate repetitive work, or commission a tailored solution. Our digital products are being prepared for launch; consultations are available now.</p>
-  <div class="services-grid">
-    <article class="service-card"><div class="service-icon">01</div><h3>AI Business Starter Kit</h3><p>Planned price: CA$49. Business prompt libraries, templates, and productivity guides.</p><p class="muted"><strong>Coming soon</strong> — join the interest list.</p><a href="#contact" class="btn-primary">Register interest →</a></article>
-    <article class="service-card"><div class="service-icon">02</div><h3>AI Automation Toolkit</h3><p>Planned price: CA$199. Configurable templates for intake, lead tracking, and follow-up.</p><p class="muted"><strong>Coming soon</strong> — request early access.</p><a href="#contact" class="btn-primary">Request early access →</a></article>
-    <article class="service-card"><div class="service-icon">03</div><h3>Custom AI Business Solutions</h3><p>Projects proposed from CA$999, subject to discovery and scope. Workflow automation, websites, and integrations.</p><p class="muted">Consultations available.</p><a href="#contact" class="btn-primary">Discuss your project →</a></article>
-  </div>
-  <div class="contact-card" style="margin-top:2rem">
-    <h3>Explore Lead Signal Intelligence</h3><p class="muted">Try our interactive scoring demonstration using fictional prospects. No real company data is collected.</p><a href="lead-intelligence.html" class="btn-secondary">Try the demo →</a>
-  </div>
-  <div class="contact-card" style="margin-top:2rem">
-    <h3>Free AI Opportunity Review</h3>
-    <p class="muted">Tell us about your business, what takes the most time, and what you want to improve. We will review your inquiry and recommend a practical starting point. No guaranteed savings or automated diagnosis.</p>
-    <a href="#contact" class="btn-secondary">Request your free review →</a>
-  </div>
+
+    <div class="px-tagline">Profetix AI Digital Studio</div>
+
+    <h2 class="px-section-title" id="ai-heading">
+        Intelligent solutions for every stage.
+    </h2>
+
+    <p class="px-muted">
+        Start small. Work smarter. Scale with confidence.
+        Discover practical AI resources and solutions
+        designed around your business needs.
+    </p>
+
+    <div class="px-grid px-grid-3 px-product-grid">
+
+        <!-- ESSENTIAL -->
+
+        <article class="px-card px-product">
+
+            <div class="px-tagline">01 — Essential</div>
+
+            <h3>AI Business Starter Kit</h3>
+
+            <div class="px-price">CA$49</div>
+            <small class="px-muted">Planned one-time price</small>
+
+            <p>Build your AI-ready business.</p>
+
+            <ul class="px-features">
+                <li>Business readiness assessment</li>
+                <li>Practical AI prompt library</li>
+                <li>Business workflow templates</li>
+                <li>30-day implementation roadmap</li>
+            </ul>
+
+            <p class="px-muted">
+                Ideal for entrepreneurs and businesses
+                beginning their AI journey.
+            </p>
+
+            <div class="px-product-action">
+                <p class="px-accent">Coming soon</p>
+
+                <a href="#contact"
+                   class="px-button px-button-primary">
+                    Register interest &rarr;
+                </a>
+            </div>
+
+        </article>
+
+        <!-- PROFESSIONAL -->
+
+        <article class="px-card px-product px-product-featured">
+
+            <div class="px-tagline">02 — Professional</div>
+
+            <h3>AI Automation Toolkit</h3>
+
+            <div class="px-price">CA$199</div>
+            <small class="px-muted">Planned one-time price</small>
+
+            <p>Turn repetitive work into efficient workflows.</p>
+
+            <ul class="px-features">
+                <li>Automation implementation playbook</li>
+                <li>Customer intake and lead management</li>
+                <li>Follow-up templates</li>
+                <li>Productivity and ROI calculator</li>
+            </ul>
+
+            <p class="px-muted">
+                Ideal for businesses looking to reclaim
+                time and improve operational efficiency.
+            </p>
+
+            <div class="px-product-action">
+                <p class="px-accent">Coming soon</p>
+
+                <a href="#contact"
+                   class="px-button px-button-primary">
+                    Request early access &rarr;
+                </a>
+            </div>
+
+        </article>
+
+        <!-- ADVANCED -->
+
+        <article class="px-card px-product">
+
+            <div class="px-tagline">03 — Advanced</div>
+
+            <h3>Custom AI Business Solutions</h3>
+
+            <div class="px-price">From CA$999</div>
+            <small class="px-muted">Subject to discovery and scope</small>
+
+            <p>Technology tailored to your business.</p>
+
+            <ul class="px-features">
+                <li>Business workflow analysis</li>
+                <li>Custom automation development</li>
+                <li>Systems integration</li>
+                <li>Implementation and support</li>
+            </ul>
+
+            <p class="px-muted">
+                Ideal for organizations requiring
+                solutions beyond standard templates.
+            </p>
+
+            <div class="px-product-action">
+                <p class="px-accent">Consultations available</p>
+
+                <a href="#contact"
+                   class="px-button px-button-primary">
+                    Discuss your project &rarr;
+                </a>
+            </div>
+
+        </article>
+
+    </div>
+
+    <!-- INTELLIGENCE AND CUSTOMER ACQUISITION -->
+
+    <div class="px-grid px-grid-2 px-product-extras">
+
+        <article class="px-card">
+
+            <div class="px-tagline">Intelligence</div>
+
+            <h3>Explore Lead Signal Intelligence</h3>
+
+            <p class="px-muted">
+                Discover how observable business signals
+                can help identify potential opportunities
+                and prioritize relevant solutions.
+            </p>
+
+            <p class="px-muted">
+                Interactive demonstration using fictional
+                prospects. No real company data is collected.
+            </p>
+
+            <a href="lead-intelligence.html"
+               class="px-button px-button-secondary">
+                Explore the demonstration &rarr;
+            </a>
+
+        </article>
+
+        <article class="px-card">
+
+            <div class="px-tagline">Discover your potential</div>
+
+            <h3>Free AI Opportunity Review</h3>
+
+            <p class="px-muted">
+                Tell us about your business, repetitive
+                tasks and operational challenges.
+                We will review your inquiry and recommend
+                a practical starting point.
+            </p>
+
+            <p class="px-muted">
+                No guaranteed savings or automated diagnosis.
+            </p>
+
+            <a href="#contact"
+               class="px-button px-button-secondary">
+                Request your free review &rarr;
+            </a>
+
+        </article>
+
+    </div>
+
 </section>
+
     <section id="projects">
       <h2 class="section-title">Projects</h2>
       <p class="muted">Digital products, creative ventures, experiments, and community initiatives developed through Profetix.</p>
@@ -582,8 +801,10 @@
 
   <script>
     function toggleMenu() {
-      const m = document.getElementById("mobileMenu");
-      m.classList.toggle("show");
+      const menu = document.getElementById("mobileMenu");
+      const button = document.querySelector(".mobile-nav-toggle");
+      const isOpen = menu.classList.toggle("show");
+      button.setAttribute("aria-expanded", String(isOpen));
     }
 
     // form submission handler with status messages
@@ -591,11 +812,11 @@
       const msg = document.getElementById("formMessage");
       const form = e.target;
       const submitBtn = form.querySelector('button[type="submit"]');
-      
+
       // Show sending status
       submitBtn.disabled = true;
       msg.textContent = "Sending message...";
-      
+
       // Let form submit proceed - FormSubmit.co will handle it
       // Form will redirect to _next URL after successful submission
       return true;
