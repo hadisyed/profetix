@@ -452,3 +452,191 @@ test('preserves successful storage when monitoring fails', async (t) => {
     'blocked'
   );
 });
+
+ 
+// Commercial intelligence persistence tests
+
+test('persists complete commercial assessments', async (t) => {
+  const { filePath, monitorPath } =
+    await temporaryStorage(t);
+
+  mockJobs(t, [123]);
+
+  const result = await runPersistentPipeline(
+    'example', 'Example', filePath, monitorPath
+  );
+
+  const stored = await loadOpportunities(filePath);
+
+  assert.equal(stored.length, 1);
+  assert.ok(stored[0].commercial);
+
+  assert.deepEqual(
+    stored[0].commercial,
+    result.opportunities[0].commercial
+  );
+
+  assert.equal(
+    stored[0].commercial.opportunityScore,
+    stored[0].score
+  );
+});
+
+test('preserves commercial product recommendations', async (t) => {
+  const { filePath, monitorPath } =
+    await temporaryStorage(t);
+
+  mockJobs(t, [123]);
+
+  await runPersistentPipeline(
+    'example', 'Example', filePath, monitorPath
+  );
+
+  const [stored] = await loadOpportunities(filePath);
+
+  assert.ok(stored.commercial.recommendedOffering);
+
+  assert.equal(
+    typeof stored.commercial.recommendedOffering.name,
+    'string'
+  );
+
+  assert.ok(
+    stored.commercial.validationQuestions.length > 0
+  );
+
+  assert.ok(
+    stored.commercial.proposedSolutions.length > 0
+  );
+});
+
+test('persists commercial financial safeguards', async (t) => {
+  const { filePath, monitorPath } =
+    await temporaryStorage(t);
+
+  mockJobs(t, [123]);
+
+  await runPersistentPipeline(
+    'example', 'Example', filePath, monitorPath
+  );
+
+  const [stored] = await loadOpportunities(filePath);
+
+  assert.equal(
+    stored.commercial.financialStatus,
+    'assumptions-required'
+  );
+
+  assert.equal(
+    stored.commercial.financialAssessment,
+    null
+  );
+});
+
+test('persists commercial manual review requirements', async (t) => {
+  const { filePath, monitorPath } =
+    await temporaryStorage(t);
+
+  mockJobs(t, [123]);
+
+  await runPersistentPipeline(
+    'example', 'Example', filePath, monitorPath
+  );
+
+  const [stored] = await loadOpportunities(filePath);
+
+  assert.equal(stored.outreachAuthorized, false);
+
+  assert.equal(
+    stored.commercial.outreachAuthorized,
+    false
+  );
+
+  assert.equal(
+    stored.commercial.manualReviewRequired,
+    true
+  );
+
+  assert.equal(
+    stored.commercial.purchasingIntent,
+    'unknown'
+  );
+
+  assert.equal(
+    stored.commercial.evidenceStatus,
+    'unverified'
+  );
+});
+
+test('refreshes commercial assessments without duplicates', async (t) => {
+  const { filePath, monitorPath } =
+    await temporaryStorage(t);
+
+  mockJobs(t, [123]);
+
+  await runPersistentPipeline(
+    'example', 'Example', filePath, monitorPath
+  );
+
+  const records = await loadOpportunities(filePath);
+
+  records[0].commercial = {
+    version: 'outdated'
+  };
+
+  await saveOpportunities(records, filePath);
+
+  await runPersistentPipeline(
+    'example', 'Example', filePath, monitorPath
+  );
+
+  const stored = await loadOpportunities(filePath);
+
+  assert.equal(stored.length, 1);
+
+  assert.equal(
+    stored[0].commercial.version,
+    '0.1.0'
+  );
+
+  assert.ok(
+    stored[0].commercial.recommendedOffering
+  );
+});
+
+test('retains legacy records alongside enriched opportunities', async (t) => {
+  const { filePath, monitorPath } =
+    await temporaryStorage(t);
+
+  await saveOpportunities([{
+    company: 'Previous Company',
+    jobId: 100,
+    score: 40
+  }], filePath);
+
+  mockJobs(t, [123]);
+
+  await runPersistentPipeline(
+    'example', 'Example', filePath, monitorPath
+  );
+
+  const stored = await loadOpportunities(filePath);
+
+  assert.equal(stored.length, 2);
+
+  const legacy = stored.find(
+    item => item.jobId === 100
+  );
+
+  const enriched = stored.find(
+    item => item.jobId === 123
+  );
+
+  assert.ok(legacy);
+  assert.equal(legacy.commercial, undefined);
+
+  assert.ok(enriched.commercial);
+
+  assert.equal(legacy.outreachAuthorized, false);
+  assert.equal(enriched.outreachAuthorized, false);
+});
