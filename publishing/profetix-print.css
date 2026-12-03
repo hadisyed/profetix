@@ -1,0 +1,336 @@
+:root {
+    --navy: #0c1728;
+    --teal: #55dfbf;
+    --ink: #172334;
+    --muted: #526579;
+    --line: #dce4eb;
+    --surface: #f3f7fa;
+}
+
+@page {
+    size: A4;
+    margin: 20mm 19mm 22mm;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+}
+
+body {
+    margin: 0;
+    color: var(--ink);
+    background: white;
+    font-family: "Helvetica Neue", Arial, sans-serif;
+    font-size: 10.5pt;
+    line-height: 1.65;
+}
+
+/* Publication cover */
+
+.cover {
+    background: var(--navy);
+    color: white;
+    padding: 18mm;
+    min-height: 248mm;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    break-after: page;
+}
+
+.brand-logo {
+    font-size: 36pt;
+    font-weight: 900;
+    letter-spacing: -2px;
+    line-height: 1;
+}
+
+.brand-logo span {
+    color: var(--teal);
+}
+
+.brand-tagline {
+    margin-top: 10px;
+    color: var(--teal);
+    font-size: 9pt;
+    font-weight: bold;
+    letter-spacing: 3px;
+}
+
+.cover-series {
+    color: var(--teal);
+    font-size: 10pt;
+    font-weight: bold;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+}
+
+.cover-rule {
+    width: 45px;
+    height: 2px;
+    margin: 24px 0;
+    background: var(--teal);
+}
+
+.cover-title {
+    color: white;
+    font-size: 38pt;
+    line-height: 1.12;
+    letter-spacing: -1.5px;
+    margin: 0 0 24px;
+}
+
+.cover-subtitle {
+    color: #a5b8cc;
+    font-size: 14pt;
+    line-height: 1.5;
+}
+
+.cover-footer {
+    padding-top: 18px;
+    border-top: 1px solid #34445a;
+    color: #a5b8cc;
+    font-size: 9pt;
+    letter-spacing: 1px;
+}
+
+/* Table of contents */
+
+.toc {
+    break-after: page;
+}
+
+.toc h1 {
+    font-size: 26pt;
+    color: var(--navy);
+    margin-bottom: 24px;
+}
+
+.toc ol {
+    list-style: none;
+    padding: 0;
+}
+
+.toc li {
+    padding: 11px 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.toc a {
+    color: var(--ink);
+    text-decoration: none;
+}
+
+/* Manuscript typography */
+
+.manuscript h1 {
+    font-size: 25pt;
+    line-height: 1.2;
+    color: var(--navy);
+    margin: 0 0 24px;
+    padding-bottom: 14px;
+    border-bottom: 3px solid var(--teal);
+    break-before: page;
+    break-after: avoid;
+}
+
+.manuscript h1:first-child {
+    break-before: auto;
+}
+
+.manuscript h2 {
+    font-size: 16pt;
+    line-height: 1.3;
+    color: var(--navy);
+    margin: 26px 0 12px;
+    break-after: avoid;
+}
+
+.manuscript h3 {
+    font-size: 12pt;
+    color: var(--ink);
+    margin: 20px 0 8px;
+    break-after: avoid;
+}
+
+p {
+    margin: 0 0 12px;
+    orphans: 3;
+    widows: 3;
+}
+
+strong {
+    font-weight: 700;
+}
+
+ul, ol {
+    padding-left: 24px;
+    margin: 12px 0 18px;
+}
+
+li {
+    margin-bottom: 6px;
+}
+
+a {
+    color: #087b70;
+    overflow-wrap: anywhere;
+}
+
+hr {
+    border: 0;
+    border-top: 1px solid var(--line);
+    margin: 24px 0;
+}
+
+/* Tables */
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 18px 0;
+    font-size: 9pt;
+    table-layout: fixed;
+}
+
+thead {
+    display: table-header-group;
+}
+
+th {
+    background: var(--navy);
+    color: white;
+    text-align: left;
+    font-weight: bold;
+}
+
+th, td {
+    padding: 9px;
+    border: 1px solid var(--line);
+    vertical-align: top;
+    overflow-wrap: anywhere;
+}
+
+tbody tr:nth-child(even) {
+    background: var(--surface);
+}
+
+tr {
+    break-inside: avoid;
+}
+
+/* Examples and practical exercises */
+
+blockquote {
+    margin: 18px 0;
+    padding: 14px 18px;
+    background: var(--surface);
+    border-left: 4px solid var(--teal);
+    color: var(--ink);
+}
+
+.exercise-heading {
+    padding: 12px 16px;
+    background: var(--surface);
+    border-left: 4px solid var(--teal);
+}
+
+/* Prompts and code */
+
+pre {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    padding: 14px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font-size: 9pt;
+    line-height: 1.5;
+}
+
+code {
+    font-family: Consolas, monospace;
+    font-size: 0.9em;
+}
+
+img {
+    max-width: 100%;
+    height: auto;
+}
+
+@media print {
+    h1, h2, h3 {
+        break-after: avoid;
+    }
+
+    img {
+        break-inside: avoid;
+    }
+}
+/* Publication refinement — Version 2.0 */
+
+@media print {
+    body {
+        font-size: 10.5pt;
+        line-height: 1.5;
+    }
+
+    .manuscript h1 {
+        margin-bottom: 18px;
+        padding-bottom: 10px;
+    }
+
+    .manuscript h2 {
+        margin: 20px 0 10px;
+    }
+
+    .manuscript h3 {
+        margin: 16px 0 6px;
+    }
+
+    .manuscript p {
+        margin-bottom: 9px;
+        orphans: 2;
+        widows: 2;
+    }
+
+    .manuscript ul,
+    .manuscript ol {
+        margin: 8px 0 12px;
+    }
+
+    .manuscript li {
+        margin-bottom: 4px;
+        break-inside: avoid;
+    }
+
+    .manuscript table {
+        margin: 14px 0;
+        break-inside: avoid;
+    }
+
+    .manuscript th,
+    .manuscript td {
+        padding: 7px;
+    }
+
+    .manuscript blockquote,
+    .manuscript pre {
+        break-inside: avoid;
+    }
+
+    .exercise-heading {
+        break-after: avoid;
+        padding: 10px 14px;
+    }
+
+    .manuscript hr {
+        margin: 16px 0;
+    }
+}
+
