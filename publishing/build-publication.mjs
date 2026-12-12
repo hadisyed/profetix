@@ -28,6 +28,16 @@ const PUBLICATIONS = {
         sectionPattern: /^Category\s+(\d+)\b/i,
         sectionCount: 10,
         promptCount: 50
+    },
+    assessment: {
+        source: '../products/starter-kit-v2/assessments/business-ai-readiness-assessment.md',
+        filename: 'Profetix-Business-AI-Readiness-Assessment',
+        title: 'Business AI Readiness Assessment',
+        coverTitle: 'Business AI<br>Readiness<br>Assessment',
+        subtitle: 'Evaluate organizational readiness, identify capability gaps and prioritize responsible AI implementation.',
+        sectionPattern: /^Dimension\s+(\d+)\b/i,
+        sectionCount: 5,
+        questionCount: 25
     }
 };
 
@@ -44,6 +54,7 @@ function prepareManuscript(source, config, type) {
     const tokens = markdown.parse(source, {});
     const sections = [];
     const prompts = [];
+    const questions = [];
 
     let currentSection = null;
 
@@ -86,7 +97,38 @@ function prepareManuscript(source, config, type) {
         ) {
             token.attrJoin('class', 'exercise-heading');
         }
+if (type === 'assessment' && token.tag === 'h2') {
+    const match = heading.match(/^Question\s+(\d{2})\b/i);
 
+    if (match) {
+        const number = Number(match[1]);
+
+        if (number !== questions.length + 1) {
+            throw new Error(
+                `Invalid question numbering: ${heading}`
+            );
+        }
+
+        if (!currentSection) {
+            throw new Error(
+                `Question outside dimension: ${heading}`
+            );
+        }
+
+        const id = `question-${match[1]}`;
+
+        token.attrSet('id', id);
+        token.attrJoin('class', 'question-heading');
+
+        const question = {
+            id,
+            title: heading
+        };
+
+        questions.push(question);
+        currentSection.prompts.push(question);
+    }
+}
         if (type === 'library' && token.tag === 'h2') {
             const match = heading.match(/^Prompt\s+(\d{2})\b/i);
 
@@ -142,7 +184,21 @@ function prepareManuscript(source, config, type) {
             }
         }
     }
+if (type === 'assessment') {
+    if (questions.length !== config.questionCount) {
+        throw new Error(
+            `Expected ${config.questionCount} questions, found ${questions.length}`
+        );
+    }
 
+    for (const section of sections) {
+        if (section.prompts.length !== 5) {
+            throw new Error(
+                `${section.title} must contain five questions`
+            );
+        }
+    }
+}
     const rendered = [];
 
     let reusableBlocks = 0;
@@ -214,10 +270,11 @@ function prepareManuscript(source, config, type) {
         );
     }
 
-    return {
-        sections,
-        prompts,
-        reusableBlocks,
+return {
+    sections,
+    prompts,
+    questions,
+    reusableBlocks,
         manuscript: markdown.renderer.render(
             rendered,
             markdown.options,
