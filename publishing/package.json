@@ -12,6 +12,7 @@
   "type": "commonjs",
   "dependencies": {
     "markdown-it": "15.0.3",
-    "puppeteer": "25.19.0"
+    "puppeteer": "25.19.0",
+    "xlsx-populate": "1.21.0"
   }
 }
