@@ -4,10 +4,12 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import MarkdownIt from 'markdown-it';
 import puppeteer from 'puppeteer';
+import { validateRoadmap } from './roadmap-validation.mjs';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const OUTPUT = path.join(ROOT, 'output');
 const CSS = path.join(ROOT, 'profetix-print.css');
+
 
 const PUBLICATIONS = {
     handbook: {
@@ -38,8 +40,20 @@ const PUBLICATIONS = {
         sectionPattern: /^Dimension\s+(\d+)\b/i,
         sectionCount: 5,
         questionCount: 25
+    },
+    roadmap: {
+        source: '../products/starter-kit-v2/implementation/30-day-ai-implementation-roadmap.md',
+        filename: 'Profetix-30-Day-AI-Implementation-Roadmap',
+        title: '30-Day AI Implementation Roadmap',
+        coverTitle: '30-Day AI<br>Implementation<br>Roadmap',
+        subtitle: 'A practical, structured approach to implementing, validating and optimizing artificial intelligence in your business.',
+        sectionPattern: /^Phase\s+(\d+)\b/i,
+        sectionCount: 4,
+        dayCount: 30,
+        phaseDayCounts: [7, 7, 7, 9]
     }
 };
+
 
 const markdown = new MarkdownIt({
     html: false,
@@ -52,6 +66,9 @@ const escape = markdown.utils.escapeHtml;
 
 function prepareManuscript(source, config, type) {
     const tokens = markdown.parse(source, {});
+    const roadmapValidation = type === 'roadmap'
+    ? validateRoadmap(tokens, config)
+    : null;
     const sections = [];
     const prompts = [];
     const questions = [];
@@ -199,6 +216,15 @@ if (type === 'assessment') {
         }
     }
 }
+if (type === 'roadmap') {
+    for (let i = 0; i < sections.length; i++) {
+        sections[i].prompts =
+            roadmapValidation.phases[i].days.map(day => ({
+                id: day.id,
+                title: day.title
+            }));
+    }
+}
     const rendered = [];
 
     let reusableBlocks = 0;
@@ -275,6 +301,7 @@ return {
     prompts,
     questions,
     reusableBlocks,
+    roadmapValidation,
         manuscript: markdown.renderer.render(
             rendered,
             markdown.options,
@@ -412,6 +439,22 @@ export async function buildPublication(type) {
             `Reusable blocks verified: ${prepared.reusableBlocks}`
         );
     }
+
+    if (type === 'roadmap') {
+    console.log(
+        `Daily activities verified: ${prepared.roadmapValidation.dayCount}`
+    );
+
+    console.log(
+        `Required subsections verified: ${prepared.roadmapValidation.subsectionCount}`
+    );
+
+    for (const phase of prepared.roadmapValidation.phases) {
+        console.log(
+            `Phase ${phase.number}: ${phase.days.length} daily activities verified`
+        );
+    }
+}
 
     console.log('Launching publishing browser...');
 
