@@ -11,6 +11,7 @@
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
+    "docx": "9.21.0",
     "markdown-it": "15.0.3",
     "puppeteer": "25.19.0",
     "xlsx-populate": "1.21.0"
