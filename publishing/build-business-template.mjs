@@ -222,7 +222,6 @@ function validateTable(table, label) {
 
     if (
         !Array.isArray(editableColumns) ||
-        editableColumns.length === 0 ||
         editableColumns.some(
             value =>
                 !Number.isInteger(value) ||
