@@ -1,0 +1,553 @@
+
+/* ==================================================
+   PROFETIX — GLOBAL DESIGN SYSTEM
+   Built for Tomorrow
+   Version 1.0
+   ================================================== */
+
+:root {
+    color-scheme: dark;
+
+    /* Brand identity */
+    --px-bg: #0c1728;
+    --px-surface: #142238;
+    --px-surface-hover: #1b2d45;
+    --px-accent: #55dfbf;
+    --px-accent-hover: #7cebd1;
+    --px-text: #ffffff;
+    --px-muted: #a6b5c9;
+    --px-border: #304057;
+
+    /* Status colors */
+    --px-success: #55dfbf;
+    --px-warning: #f5c76b;
+    --px-danger: #f87171;
+
+    /* Typography */
+    --px-font: "Helvetica Neue", Arial, sans-serif;
+
+    /* Layout */
+    --px-container: 1200px;
+    --px-radius: 14px;
+    --px-radius-lg: 24px;
+    --px-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+    --px-transition: 180ms ease;
+}
+
+/* Global foundation */
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 100px;
+}
+
+body.px-site {
+    margin: 0;
+    background: var(--px-bg);
+    color: var(--px-text);
+    font-family: var(--px-font);
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+}
+
+.px-site img {
+    max-width: 100%;
+    height: auto;
+}
+
+.px-site a {
+    color: var(--px-accent);
+    text-decoration: none;
+}
+
+.px-site button,
+.px-site input,
+.px-site select,
+.px-site textarea {
+    font: inherit;
+}
+
+.px-site :focus-visible {
+    outline: 3px solid var(--px-accent);
+    outline-offset: 4px;
+}
+
+/* Brand */
+
+.px-logo {
+    display: inline-block;
+    color: var(--px-text);
+    font-size: 2rem;
+    font-weight: 800;
+    letter-spacing: -0.065em;
+    line-height: 1;
+}
+
+.px-logo-dot {
+    color: var(--px-accent);
+}
+
+.px-tagline {
+    color: var(--px-accent);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+}
+
+.px-brand-divider {
+    width: 48px;
+    height: 2px;
+    margin: 24px 0;
+    background: var(--px-accent);
+}
+
+/* Layout */
+
+.px-container {
+    width: min(100% - 40px, var(--px-container));
+    margin-inline: auto;
+}
+
+.px-section {
+    padding-block: 80px;
+}
+
+.px-grid {
+    display: grid;
+    gap: 24px;
+}
+
+.px-grid-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.px-grid-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+/* Typography */
+
+.px-heading {
+    margin: 0 0 24px;
+    font-size: clamp(2.5rem, 6vw, 4.8rem);
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: -0.045em;
+}
+
+.px-section-title {
+    margin: 0 0 16px;
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    line-height: 1.2;
+    letter-spacing: -0.035em;
+}
+
+.px-muted {
+    color: var(--px-muted);
+}
+
+.px-accent {
+    color: var(--px-accent);
+}
+
+.px-price {
+    color: var(--px-accent);
+    font-size: 2rem;
+    font-weight: 700;
+}
+
+/* Cards */
+
+.px-card {
+    min-width: 0;
+    padding: 28px;
+    background: var(--px-surface);
+    border: 1px solid var(--px-border);
+    border-radius: var(--px-radius);
+    transition:
+        background var(--px-transition),
+        border-color var(--px-transition);
+}
+
+.px-card:hover {
+    background: var(--px-surface-hover);
+    border-color: var(--px-accent);
+}
+
+/* Buttons */
+
+.px-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 48px;
+    padding: 12px 24px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+        background var(--px-transition),
+        border-color var(--px-transition);
+}
+
+.px-site .px-button-primary {
+    background: var(--px-accent);
+    color: var(--px-bg);
+}
+
+.px-site .px-button-primary:hover {
+    background: var(--px-accent-hover);
+}
+
+.px-site .px-button-secondary {
+    background: transparent;
+    color: var(--px-text);
+    border-color: var(--px-border);
+}
+
+.px-site .px-button-secondary:hover {
+    border-color: var(--px-accent);
+}
+
+.px-button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+/* Forms */
+
+.px-field {
+    display: grid;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+.px-field label {
+    color: var(--px-muted);
+    font-size: 0.9rem;
+}
+
+.px-field input:not([type="checkbox"]):not([type="radio"]),
+.px-field select,
+.px-field textarea {
+    width: 100%;
+    padding: 14px;
+    background: var(--px-bg);
+    color: var(--px-text);
+    border: 1px solid var(--px-border);
+    border-radius: 8px;
+}
+
+.px-field textarea {
+    min-height: 140px;
+    resize: vertical;
+}
+
+/* Footer */
+
+.px-footer {
+    padding: 48px 20px;
+    border-top: 1px solid var(--px-border);
+    color: var(--px-muted);
+    text-align: center;
+    font-size: 0.85rem;
+}
+
+/* Responsive layout */
+
+@media (max-width: 900px) {
+    .px-grid-3 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .px-section {
+        padding-block: 56px;
+    }
+}
+
+@media (max-width: 600px) {
+    .px-grid-2,
+    .px-grid-3 {
+        grid-template-columns: 1fr;
+    }
+
+    .px-container {
+        width: calc(100% - 32px);
+    }
+
+    .px-card {
+        padding: 20px;
+    }
+
+    .px-section {
+        padding-block: 40px;
+    }
+
+    .px-button {
+        width: 100%;
+    }
+}
+
+/* Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    .px-site *,
+    .px-site *::before,
+    .px-site *::after {
+        transition: none !important;
+        animation: none !important;
+    }
+}
+/* Commercial brand identity */
+
+.px-site .px-brand {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    flex-shrink: 0;
+    text-decoration: none;
+}
+
+.px-brand .px-tagline {
+    font-size: 0.58rem;
+    letter-spacing: 0.19em;
+}
+
+.px-site header {
+    background: var(--px-bg);
+    border-bottom: 1px solid var(--px-border);
+}
+
+.px-site .nav {
+    max-width: var(--px-container);
+}
+
+.px-site nav a {
+    color: var(--px-muted);
+}
+
+.px-site nav a:hover,
+.px-site nav a.active {
+    color: var(--px-accent);
+}
+
+@media (max-width: 600px) {
+    .px-brand .px-logo {
+        font-size: 1.65rem;
+    }
+
+    .px-brand .px-tagline {
+        font-size: 0.48rem;
+    }
+
+    .px-site .nav {
+        padding: 1rem;
+        gap: 0.75rem;
+    }
+
+    .px-site .nav-btn {
+        display: none;
+    }
+}
+/* Commercial homepage refinement */
+
+.px-site .hero {
+    width: calc(100% - 48px);
+    max-width: 1200px;
+    margin-inline: auto;
+    padding: 80px 0;
+    gap: 48px;
+}
+
+.px-site .hero h1 {
+    font-size: clamp(2.6rem, 5vw, 4.5rem);
+}
+
+.px-site .hero h2 {
+    line-height: 1.3;
+}
+
+.px-site .hero .px-card .px-card {
+    margin-top: 16px;
+    padding: 20px;
+}
+
+.px-site .hero .px-card p {
+    margin-bottom: 0;
+}
+
+.px-site #mobileMenu a {
+    padding: 16px 24px;
+}
+
+@media (max-width: 900px) {
+    .px-site .hero {
+        grid-template-columns: 1fr;
+        padding: 48px 0;
+        gap: 32px;
+    }
+}
+
+/* ==================================================
+   PROFETIX — COMMERCIAL PRODUCT STOREFRONT
+   ================================================== */
+
+.px-product-grid {
+    margin-top: 40px;
+    align-items: stretch;
+}
+
+.px-product {
+    display: flex;
+    flex-direction: column;
+    padding: 32px;
+}
+
+.px-product h3 {
+    font-size: 1.4rem;
+    line-height: 1.3;
+    margin: 20px 0;
+}
+
+.px-product .px-price {
+    font-size: clamp(1.8rem, 3vw, 2.5rem);
+    line-height: 1.2;
+}
+
+.px-product-featured {
+    border-color: var(--px-accent);
+}
+
+.px-features {
+    list-style: none;
+    padding: 24px 0;
+    margin: 12px 0;
+    border-top: 1px solid var(--px-border);
+    border-bottom: 1px solid var(--px-border);
+}
+
+.px-features li {
+    position: relative;
+    padding-left: 26px;
+    margin-bottom: 14px;
+    color: var(--px-text);
+    font-size: 0.95rem;
+}
+
+.px-features li:last-child {
+    margin-bottom: 0;
+}
+
+.px-features li::before {
+    content: "\2713";
+    position: absolute;
+    left: 0;
+    color: var(--px-accent);
+    font-weight: 700;
+}
+
+.px-product-action {
+    margin-top: auto;
+    padding-top: 20px;
+}
+
+.px-product-action .px-button {
+    width: 100%;
+}
+
+.px-product-extras {
+    margin-top: 32px;
+}
+
+.px-product-extras h3 {
+    margin-top: 18px;
+    font-size: 1.4rem;
+}
+
+@media (max-width: 900px) {
+    .px-product-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .px-product {
+        padding: 28px;
+    }
+}
+
+@media (max-width: 600px) {
+    .px-product {
+        padding: 20px;
+    }
+
+    .px-product-extras {
+        grid-template-columns: 1fr;
+    }
+}
+/* Commercial layout refinement */
+
+.px-site section[id] {
+    scroll-margin-top: 110px;
+}
+
+.px-site .px-product h3 {
+    min-height: 2.6em;
+}
+
+.px-site .px-product {
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+.px-site .px-product-action .px-button {
+    box-sizing: border-box;
+    text-align: center;
+}
+
+.px-site .px-product .px-price {
+    overflow-wrap: anywhere;
+}
+
+.px-site #mobileMenu a {
+    padding: 16px 24px;
+}
+
+@media (max-width: 900px) {
+    .px-site .px-product h3 {
+        min-height: 0;
+    }
+
+    .px-site .px-product-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 600px) {
+    .px-site .hero {
+        width: calc(100% - 32px);
+    }
+
+    .px-site .hero-actions {
+        flex-wrap: wrap;
+    }
+
+    .px-site .px-button {
+        max-width: 100%;
+        box-sizing: border-box;
+    }
+}
