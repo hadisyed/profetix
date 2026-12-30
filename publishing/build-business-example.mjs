@@ -24,7 +24,8 @@ import {
 
 import {
     createBusinessTable,
-    createInputRegister
+    createInputRegister,
+    createTableSeparator
 } from './document-tables.mjs';
 
 import {
@@ -555,13 +556,19 @@ export async function buildBusinessExample(
 
         if (section.fields) {
 
-            children.push(
-                createInputRegister(
-    section.fields,
-    { completedExample: true }
-)
-            );
-        }
+    if (section.table) {
+        children.push(
+            createTableSeparator()
+        );
+    }
+
+    children.push(
+        createInputRegister(
+            section.fields,
+            { completedExample: true }
+        )
+    );
+}
 
         if (section.guidance) {
 

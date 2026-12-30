@@ -24,7 +24,8 @@ import {
 
 import {
     createBusinessTable,
-    createInputRegister
+    createInputRegister,
+    createTableSeparator
 } from './document-tables.mjs';
 
 const ROOT = path.dirname(
@@ -307,13 +308,20 @@ export async function buildBusinessTemplate(template) {
         }
 
         if (section.fields) {
-            children.push(
-                createInputRegister(section.fields)
-            );
 
-            inputRegisters++;
-            inputFields += section.fields.length;
-        }
+    if (section.table) {
+        children.push(
+            createTableSeparator()
+        );
+    }
+
+    children.push(
+        createInputRegister(section.fields)
+    );
+
+    inputRegisters++;
+    inputFields += section.fields.length;
+}
 
         if (section.guidance) {
             children.push(

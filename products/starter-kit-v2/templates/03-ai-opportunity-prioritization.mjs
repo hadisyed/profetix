@@ -70,7 +70,7 @@ export const template = {
                     'Expected outcome'
                 ],
 
-                percentages: [10, 25, 35, 30],
+                percentages: [13, 25, 29, 33],
 
                 editableColumns: [0, 1, 2, 3],
 
@@ -104,7 +104,7 @@ export const template = {
                     'Evidence'
                 ],
 
-                percentages: [10, 25, 20, 20, 25],
+                percentages: [15, 23, 18, 19, 25],
 
                 editableColumns: [0, 1, 2, 3, 4],
 
@@ -162,7 +162,7 @@ export const template = {
                     'Dependencies'
                 ],
 
-                percentages: [10, 20, 20, 20, 30],
+                percentages: [13, 18, 16, 16, 37],
 
                 editableColumns: [0, 1, 2, 3, 4],
 
@@ -224,7 +224,7 @@ export const template = {
                     'Owner'
                 ],
 
-                percentages: [10, 25, 15, 30, 20],
+                percentages: [13, 24, 15, 28, 20],
 
                 editableColumns: [0, 1, 2, 3, 4],
 
@@ -377,7 +377,7 @@ export const template = {
                     'Next action'
                 ],
 
-                percentages: [10, 12, 18, 30, 30],
+                percentages: [13, 17, 20, 18, 32],
 
                 editableColumns: [0, 1, 2, 3, 4],
 
@@ -409,7 +409,7 @@ export const template = {
                     'Assessment and evidence'
                 ],
 
-                percentages: [55, 45],
+                percentages: [45, 55],
 
                 editableColumns: [1],
 

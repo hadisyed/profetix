@@ -302,3 +302,30 @@ export function createInputRegister(
         })
     });
 }
+/**
+ * Separate adjacent tables to prevent Microsoft Word
+ * from treating them as a continuous table.
+ */
+export function createTableSeparator() {
+
+    return new Paragraph({
+
+        keepNext: true,
+
+        keepLines: true,
+
+        spacing: {
+            before: 0,
+            after: 0,
+            line: 120,
+            lineRule: 'exact'
+        },
+
+        children: [
+            new TextRun({
+                text: '',
+                size: 2
+            })
+        ]
+    });
+}
