@@ -292,7 +292,10 @@ export async function buildBusinessTemplate(template) {
         );
 
         children.push(
-            instructionText(section.instruction)
+            instructionText(
+    section.instruction,
+    { keepNext: true }
+)
         );
 
         if (section.table) {

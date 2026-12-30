@@ -149,12 +149,21 @@ export function bodyText(text) {
     });
 }
 
-export function instructionText(text) {
+export function instructionText(
+    text,
+    {
+        keepNext = false
+    } = {}
+) {
     return new Paragraph({
+        keepNext,
+        keepLines: true,
+
         spacing: {
             before: 80,
             after: 160
         },
+
         children: [
             new TextRun({
                 text,

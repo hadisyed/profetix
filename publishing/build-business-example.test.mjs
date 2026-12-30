@@ -846,3 +846,265 @@ test('generates a DOCX example successfully', async () => {
         );
     }
 });
+
+// --------------------------------------------------
+// Explicit unused-row suppression
+// --------------------------------------------------
+
+function createSuppressionFixture() {
+
+    const template = createTemplate();
+    const example = createExample();
+
+    template.sections[3].table.rows.push(
+        ['[Action]', '[Status]'],
+        ['[Action]', '[Status]']
+    );
+
+    example.sections['4'].rows.push(
+        ['No additional action assigned', 'Not applicable'],
+        ['Review implementation progress', 'Scheduled']
+    );
+
+    return { template, example };
+}
+
+test('suppresses an explicitly designated unused row', () => {
+
+    const { template, example } = createSuppressionFixture();
+
+    example.sections['4'].unusedRows = [2];
+
+    const result = prepare(template, example);
+
+    assert.deepEqual(
+        result.template.sections[3].table.rows,
+        [
+            ['Verify essential safeguards', 'Pending'],
+            ['Review implementation progress', 'Scheduled']
+        ]
+    );
+
+});
+
+test('suppresses multiple explicitly designated rows', () => {
+
+    const { template, example } = createSuppressionFixture();
+
+    example.sections['4'].unusedRows = [2, 3];
+
+    const result = prepare(template, example);
+
+    assert.deepEqual(
+        result.template.sections[3].table.rows,
+        [
+            ['Verify essential safeguards', 'Pending']
+        ]
+    );
+
+});
+
+test('calculates completion statistics after suppression', () => {
+
+    const { template, example } = createSuppressionFixture();
+
+    example.sections['4'].unusedRows = [2];
+
+    const result = prepare(template, example);
+
+    assert.deepEqual(
+        result.statistics,
+        {
+            sections: 4,
+            completedFields: 3,
+            completedTables: 3,
+            completedTableCells: 8
+        }
+    );
+
+});
+
+test('accepts an empty unusedRows array', () => {
+
+    const { template, example } = createSuppressionFixture();
+
+    example.sections['4'].unusedRows = [];
+
+    const result = prepare(template, example);
+
+    assert.equal(
+        result.template.sections[3].table.rows.length,
+        3
+    );
+
+    assert.equal(
+        result.statistics.completedTableCells,
+        10
+    );
+
+});
+
+test('rejects a non-array unusedRows value', () => {
+
+    const { template, example } = createSuppressionFixture();
+
+    example.sections['4'].unusedRows = '2';
+
+    assert.throws(
+        () => prepare(template, example),
+        /unusedRows must be an array/
+    );
+
+});
+
+test('rejects zero as an unused row number', () => {
+
+    const { template, example } = createSuppressionFixture();
+
+    example.sections['4'].unusedRows = [0];
+
+    assert.throws(
+        () => prepare(template, example),
+        /invalid unused row number/
+    );
+
+});
+
+test('rejects a negative unused row number', () => {
+
+    const { template, example } = createSuppressionFixture();
+
+    example.sections['4'].unusedRows = [-1];
+
+    assert.throws(
+        () => prepare(template, example),
+        /invalid unused row number/
+    );
+
+});
+
+test('rejects an out-of-range unused row number', () => {
+
+    const { template, example } = createSuppressionFixture();
+
+    example.sections['4'].unusedRows = [4];
+
+    assert.throws(
+        () => prepare(template, example),
+        /invalid unused row number/
+    );
+
+});
+
+test('rejects a fractional unused row number', () => {
+
+    const { template, example } = createSuppressionFixture();
+
+    example.sections['4'].unusedRows = [1.5];
+
+    assert.throws(
+        () => prepare(template, example),
+        /invalid unused row number/
+    );
+
+});
+
+test('rejects a string unused row number', () => {
+
+    const { template, example } = createSuppressionFixture();
+
+    example.sections['4'].unusedRows = ['2'];
+
+    assert.throws(
+        () => prepare(template, example),
+        /invalid unused row number/
+    );
+
+});
+
+test('rejects duplicate unused row numbers', () => {
+
+    const { template, example } = createSuppressionFixture();
+
+    example.sections['4'].unusedRows = [2, 2];
+
+    assert.throws(
+        () => prepare(template, example),
+        /duplicate unused row numbers/
+    );
+
+});
+
+test('prevents suppression of rows containing reference cells', () => {
+
+    const template = createTemplate();
+    const example = createExample();
+
+    example.sections['2'].unusedRows = [2];
+
+    assert.throws(
+        () => prepare(template, example),
+        /unused rows cannot suppress reference cells/
+    );
+
+});
+
+test('prevents suppression of reference-only table rows', () => {
+
+    const template = createTemplate();
+    const example = createExample();
+
+    example.sections['3'] = {
+        unusedRows: [2]
+    };
+
+    assert.throws(
+        () => prepare(template, example),
+        /unexpected key: unusedRows/
+    );
+
+});
+
+test('prevents suppression of every table row', () => {
+
+    const { template, example } = createSuppressionFixture();
+
+    example.sections['4'].unusedRows = [1, 2, 3];
+
+    assert.throws(
+        () => prepare(template, example),
+        /at least one table row must remain/
+    );
+
+});
+
+test('validates responses even when their rows are suppressed', () => {
+
+    const { template, example } = createSuppressionFixture();
+
+    example.sections['4'].unusedRows = [2];
+
+    example.sections['4'].rows[1][0] = '[Unresolved action]';
+
+    assert.throws(
+        () => prepare(template, example),
+        /unresolved placeholder/
+    );
+
+});
+
+test('preserves both source objects during row suppression', () => {
+
+    const { template, example } = createSuppressionFixture();
+
+    example.sections['4'].unusedRows = [2];
+
+    const originalTemplate = structuredClone(template);
+    const originalExample = structuredClone(example);
+
+    prepare(template, example);
+
+    assert.deepEqual(template, originalTemplate);
+    assert.deepEqual(example, originalExample);
+
+});

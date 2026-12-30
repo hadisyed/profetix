@@ -231,7 +231,7 @@ export function prepareBusinessExample(
             if (
                 section.table?.editableColumns.length
             ) {
-                allowedKeys.push('rows');
+                allowedKeys.push('rows', 'unusedRows');
             }
 
             validateKeys(
@@ -300,7 +300,51 @@ export function prepareBusinessExample(
                 );
 
                 let rows;
+const unusedRows = hasOwn(response, 'unusedRows')
+    ? response.unusedRows
+    : [];
 
+if (!Array.isArray(unusedRows)) {
+    throw new Error(
+        `${label}: unusedRows must be an array.`
+    );
+}
+
+if (
+    unusedRows.some(
+        rowNumber =>
+            !Number.isInteger(rowNumber) ||
+            rowNumber < 1 ||
+            rowNumber > original.rows.length
+    )
+) {
+    throw new Error(
+        `${label}: invalid unused row number.`
+    );
+}
+
+const unused = new Set(unusedRows);
+
+if (unused.size !== unusedRows.length) {
+    throw new Error(
+        `${label}: duplicate unused row numbers.`
+    );
+}
+
+if (
+    unused.size > 0 &&
+    editable.size !== original.headers.length
+) {
+    throw new Error(
+        `${label}: unused rows cannot suppress reference cells.`
+    );
+}
+
+if (unused.size === original.rows.length) {
+    throw new Error(
+        `${label}: at least one table row must remain.`
+    );
+}
                 if (editable.size === 0) {
 
                     rows = original.rows.map(
@@ -370,7 +414,16 @@ export function prepareBusinessExample(
                         }
                     );
                 }
+if (unused.size > 0) {
 
+    rows = rows.filter(
+        (_, rowIndex) =>
+            !unused.has(rowIndex + 1)
+    );
+
+    completedTableCells -=
+        unused.size * editable.size;
+}
                 completed.table = {
                     headers: [...original.headers],
                     percentages: [...original.percentages],
@@ -484,20 +537,29 @@ export async function buildBusinessExample(
         );
 
         children.push(
-            instructionText(section.instruction)
+            instructionText(
+    section.instruction,
+    { keepNext: true }
+)
         );
 
         if (section.table) {
 
             children.push(
-                createBusinessTable(section.table)
+                createBusinessTable({
+    ...section.table,
+    completedExample: true
+})
             );
         }
 
         if (section.fields) {
 
             children.push(
-                createInputRegister(section.fields)
+                createInputRegister(
+    section.fields,
+    { completedExample: true }
+)
             );
         }
 

@@ -76,10 +76,13 @@ function createCell(
         },
         children: [
             new Paragraph({
-                spacing: {
-                    before: 40,
-                    after: 40
-                },
+    keepNext: false,
+keepLines: false,
+
+    spacing: {
+        before: 40,
+        after: 40
+    },
                 children: [
                     new TextRun({
                         text,
@@ -147,7 +150,8 @@ export function createBusinessTable({
     headers,
     rows,
     percentages,
-    editableColumns = []
+    editableColumns = [],
+    completedExample = false
 }) {
     if (
         !Array.isArray(headers) ||
@@ -219,9 +223,9 @@ export function createBusinessTable({
     });
 
     const bodyRows = rows.map(
-        (row, rowIndex) =>
-            new TableRow({
-                cantSplit: true,
+    (row, rowIndex) =>
+        new TableRow({
+            cantSplit: !completedExample,
                 children: row.map(
                     (value, columnIndex) =>
                         createCell(
@@ -229,9 +233,10 @@ export function createBusinessTable({
                             widths[columnIndex],
                             {
                                 editable:
-                                    editableColumns.includes(
-                                        columnIndex
-                                    ),
+    !completedExample &&
+    editableColumns.includes(
+        columnIndex
+    ),
                                 alternate:
                                     rowIndex % 2 === 1
                             }
@@ -255,7 +260,10 @@ export function createBusinessTable({
     });
 }
 
-export function createInputRegister(fields) {
+export function createInputRegister(
+    fields,
+    { completedExample = false } = {}
+) {
     if (
         !Array.isArray(fields) ||
         fields.length === 0
@@ -266,10 +274,13 @@ export function createInputRegister(fields) {
     }
 
     return createBusinessTable({
-        headers: [
-            'Business information',
-            'Your response'
-        ],
+    completedExample,
+    headers: [
+        'Business information',
+        completedExample
+            ? 'Example response'
+            : 'Your response'
+    ],
         percentages: [35, 65],
         editableColumns: [1],
         rows: fields.map(field => {
